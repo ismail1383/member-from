@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>পথ ও পাথেয় - সদস্য ফর্ম (A4)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { 
+      font-family: "Noto Sans Bengali", sans-serif; 
+      background: #f0f0f0; 
+      padding: 20px; 
+      color: #000;
+    }
+    .page-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #333;
+      font-family: "Noto Sans Bengali", sans-serif;
+    }
+    .form-container {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto; 
+      background: #fff; 
+      padding: 20mm;
+      border: 2px solid #000; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      position: relative; 
+      box-sizing: border-box;
+    }
+    .form-container::before {
+      content: ""; 
+      position: absolute; 
+      top: 10mm; left: 10mm; right: 10mm; bottom: 10mm;
+      border: 1px dashed #000; 
+      pointer-events: none;
+    }
+    .header { 
+      text-align: center; 
+      margin-bottom: 20px; 
+      padding: 15px; 
+      background: #fff; 
+      color: #000; 
+      border: 1px solid #000;
+      border-radius: 0;
+    }
+    .header h1 { 
+      margin: 0; 
+      font-size: 26px; 
+      font-weight: bold; 
+      color: #000; 
+    }
+    .header p { 
+      font-size: 15px; 
+      margin: 5px 0 0; 
+      color: #000; 
+    }
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin-bottom: 15px; 
+    }
+    td { 
+      border: 1px solid #000; 
+      padding: 10px; 
+      vertical-align: top; 
+      font-size: 14px; 
+      color: #000;
+      background: #fff;
+    }
+    .section-title { 
+      background: #eee; 
+      font-weight: bold; 
+      text-align: center; 
+      color: #000; 
+    }
+
+    /* ইনপুট ফিল্ড স্টাইল - ডিজাইন অপরিবর্তিত */
+    .field-label {
+      font-size: 14px;
+      color: #000;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .form-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid #000;
+      outline: none;
+      font-size: 14px;
+      font-family: "Noto Sans Bengali", sans-serif;
+      color: #000;
+      background: transparent;
+      padding: 4px 2px;
+      margin-top: 6px;
+      display: block;
+    }
+    .form-input:focus {
+      border-bottom: 2px solid #000;
+      background: #fffde7;
+    }
+    textarea.form-input {
+      resize: none;
+      height: 60px;
+      border: 1.5px solid #000;
+      padding: 6px;
+      margin-top: 6px;
+    }
+    textarea.form-input:focus {
+      border: 2px solid #000;
+      background: #fffde7;
+    }
+
+    /* স্বাক্ষর এলাকা */
+    .signature { 
+      display: flex; 
+      justify-content: space-between; 
+      margin-top: 25mm; 
+    }
+    .signature div { 
+      text-align: center; 
+      font-size: 14px; 
+      color: #000;
+      flex: 1;
+      padding: 0 5px;
+    }
+    .sig-canvas-wrap {
+      border-bottom: 1.5px solid #000;
+      margin-bottom: 5px;
+      position: relative;
+    }
+    .sig-canvas {
+      display: block;
+      cursor: crosshair;
+      background: transparent;
+    }
+    .clear-sig {
+      font-size: 10px;
+      color: #888;
+      cursor: pointer;
+      border: none;
+      background: none;
+      text-decoration: underline;
+      padding: 2px;
+      display: block;
+      margin: 2px auto 4px;
+    }
+    .clear-sig:hover { color: #000; }
+
+    /* ডাউনলোড বাটন */
+    .download-buttons { 
+      text-align: center; 
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    .download-buttons button {
+      background: #000; 
+      color: #fff; 
+      padding: 12px 20px; 
+      border: none; 
+      border-radius: 0;
+      font-size: 14px; 
+      cursor: pointer; 
+      margin: 8px; 
+      font-weight: bold;
+      font-family: "Noto Sans Bengali", sans-serif;
+      transition: background 0.2s;
+    }
+    .download-buttons button:hover { background: #333; }
+    .download-buttons button:disabled { background: #999; cursor: wait; }
+
+    .hint {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+      font-family: "Noto Sans Bengali", sans-serif;
+    }
+
+    /* প্রিন্ট/ক্যাপচারের সময় ইনপুট স্টাইল */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .download-buttons, .hint, .page-title { display: none; }
+      .form-container { box-shadow: none; margin: 0; border: 2px solid #000; }
+      .form-input { border-bottom: 1.5px solid #000 !important; background: transparent !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-title">📝 পথ ও পাথেয় — অনলাইন সদস্য ফর্ম</div>
+  <p class="hint">ফর্মটি পূরণ করুন, তারপর PDF বা PNG ডাউনলোড করুন।</p>
+
+  <div id="formArea" class="form-container">
+    
+    <div class="header">
+      <h1>পথ ও পাথেয়</h1>
+      <p>সদস্য নিবন্ধন ফর্ম</p>
+    </div>
+
+    <!-- ব্যক্তিগত তথ্য -->
+    <table>
+      <tr><td colspan="2" class="section-title">ব্যক্তিগত তথ্য</td></tr>
+      <tr>
+        <td>
+          <span class="field-label">পূর্ণ নাম:</span>
+          <input class="form-input" type="text" placeholder="নাম লিখুন...">
+        </td>
+        <td>
+          <span class="field-label">জন্ম তারিখ:</span>
+          <input class="form-input" type="text" placeholder="দিন/মাস/বছর">
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span class="field-label">পিতার নাম:</span>
+          <input class="form-input" type="text" placeholder="পিতার নাম লিখুন...">
+        </td>
+        <td>
+          <span class="field-label">মাতার নাম:</span>
+          <input class="form-input" type="text" placeholder="মাতার নাম লিখুন...">
+        </td>
+      </tr>
+    </table>
+
+    <!-- যোগাযোগ -->
+    <table>
+      <tr><td colspan="2" class="section-title">যোগাযোগের তথ্য</td></tr>
+      <tr>
+        <td>
+          <span class="field-label">ঠিকানা:</span>
+          <textarea class="form-input" placeholder="সম্পূর্ণ ঠিকানা লিখুন..."></textarea>
+        </td>
+        <td>
+          <span class="field-label">মোবাইল নম্বর:</span>
+          <input class="form-input" type="tel" placeholder="০১X-XXXXXXXX">
+        </td>
+      </tr>
+    </table>
+
+    <!-- পেশা ও বৈবাহিক অবস্থা -->
+    <table>
+      <tr><td colspan="3" class="section-title">অন্যান্য তথ্য</td></tr>
+      <tr>
+        <td>
+          <span class="field-label">পেশা:</span>
+          <input class="form-input" type="text" placeholder="পেশা লিখুন...">
+        </td>
+        <td>
+          <span class="field-label">বৈবাহিক অবস্থা:</span>
+          <input class="form-input" type="text" placeholder="বিবাহিত / অবিবাহিত">
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span class="field-label">রক্তের গ্রুপ:</span>
+          <input class="form-input" type="text" placeholder="যেমন: A+, B-, O+">
+        </td>
+        <td>
+          <span class="field-label">BS/NID Number:</span>
+          <input class="form-input" type="text" placeholder="NID নম্বর লিখুন...">
+        </td>
+      </tr>
+    </table>
+
+    <div style="text-align:center; margin-top:20px; font-size:14px; font-weight:bold; color:#000;">
+      এই সংগঠনের সকল প্রকার বিধিমালা মেনে চলবো বলে, আমি অঙ্গীকার করছি।
+    </div>
+
+    <!-- স্বাক্ষর -->
+    <div class="signature">
+      <div>
+        <div class="sig-canvas-wrap">
+          <canvas class="sig-canvas" id="sig1" width="150" height="60"></canvas>
+        </div>
+        <button class="clear-sig" onclick="clearSig('sig1')">✕ মুছুন</button>
+        আবেদনকারীর স্বাক্ষর
+      </div>
+      <div>
+        <span class="field-label" style="font-size:13px;">তারিখ:</span>
+        <input class="form-input" type="text" placeholder="তারিখ" style="width:120px; margin:0 auto;">
+        <br>
+      </div>
+      <div>
+        <div class="sig-canvas-wrap">
+          <canvas class="sig-canvas" id="sig2" width="150" height="60"></canvas>
+        </div>
+        <button class="clear-sig" onclick="clearSig('sig2')">✕ মুছুন</button>
+        অনুমোদনকারী (সভাপতি/সেক্রেটারি)
+      </div>
+    </div>
+
+  </div><!-- end formArea -->
+
+  <!-- ডাউনলোড বাটন -->
+  <div class="download-buttons">
+    <button id="btnPDF" onclick="downloadPDF()">⬇ Download PDF</button>
+    <button id="btnPNG" onclick="downloadPNG()">🖼 Download PNG</button>
+    <button onclick="window.print()">🖨 Print</button>
+  </div>
+  <p class="hint">PNG ও PDF — উভয়ই ফুল কোয়ালিটি (300 DPI সমতুল্য) ডাউনলোড হবে।</p>
+
+  <script>
+    /* ===== স্বাক্ষর প্যাড ===== */
+    function initSignature(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      let lastX = 0, lastY = 0;
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        if (e.touches) {
+          return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+        }
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('mousedown', (e) => { drawing = true; const p = getPos(e); lastX = p.x; lastY = p.y; });
+      canvas.addEventListener('mousemove', (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        lastX = p.x; lastY = p.y;
+      });
+      canvas.addEventListener('mouseup', () => drawing = false);
+      canvas.addEventListener('mouseleave', () => drawing = false);
+
+      canvas.addEventListener('touchstart', (e) => { e.preventDefault(); drawing = true; const p = getPos(e); lastX = p.x; lastY = p.y; }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        lastX = p.x; lastY = p.y;
+      }, { passive: false });
+      canvas.addEventListener('touchend', () => drawing = false);
+    }
+
+    function clearSig(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    initSignature('sig1');
+    initSignature('sig2');
+
+    /* ===== ডাউনলোড ফাংশন ===== */
+    function setButtons(disabled, text = '') {
+      ['btnPDF','btnPNG'].forEach(id => {
+        const b = document.getElementById(id);
+        b.disabled = disabled;
+        if (disabled && text) b.innerText = text;
+      });
+      if (!disabled) {
+        document.getElementById('btnPDF').innerText = '⬇ Download PDF';
+        document.getElementById('btnPNG').innerText = '🖼 Download PNG';
+      }
+    }
+
+    async function captureCanvas() {
+      const formArea = document.getElementById("formArea");
+      // ইনপুটের ভ্যালু স্প্যানে রেখে রেন্ডার করি — প্লেসহোল্ডার লুকাই
+      const inputs = formArea.querySelectorAll('input, textarea');
+      inputs.forEach(el => {
+        el.setAttribute('data-ph', el.placeholder);
+        el.placeholder = '';
+      });
+
+      const canvas = await html2canvas(formArea, {
+        scale: 4,              // 4x = ~300DPI ফুল কোয়ালিটি
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        width: formArea.offsetWidth,
+        height: formArea.offsetHeight,
+        windowWidth: formArea.offsetWidth + 80,
+      });
+
+      inputs.forEach(el => {
+        el.placeholder = el.getAttribute('data-ph') || '';
+        el.removeAttribute('data-ph');
+      });
+
+      return canvas;
+    }
+
+    async function downloadPDF() {
+      setButtons(true, '⏳ তৈরি হচ্ছে...');
+      try {
+        const { jsPDF } = window.jspdf;
+        const canvas = await captureCanvas();
+        const imgData = canvas.toDataURL("image/png", 1.0);
+        const pdf = new jsPDF("p", "mm", "a4");
+        pdf.addImage(imgData, "PNG", 0, 0, 210, 297, undefined, 'FAST');
+        pdf.save("path_o_pothey_form.pdf");
+      } catch(e) { alert('ত্রুটি: ' + e.message); }
+      setButtons(false);
+    }
+
+    async function downloadPNG() {
+      setButtons(true, '⏳ তৈরি হচ্ছে...');
+      try {
+        const canvas = await captureCanvas();
+        const imgData = canvas.toDataURL("image/png", 1.0);
+        const link = document.createElement("a");
+        link.href = imgData;
+        link.download = "path_o_pothey_form.png";
+        link.click();
+      } catch(e) { alert('ত্রুটি: ' + e.message); }
+      setButtons(false);
+    }
+  </script>
+</body>
+</html>
